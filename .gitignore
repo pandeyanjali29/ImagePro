@@ -1,0 +1,21 @@
+node_modules/
+build/
+dist/
+__pycache__/
+*.pyc
+*.egg-info/
+/frontend/build/
+/backend/__pycache__/
+.DS_Store
+*.log
+/tmp/
+
+# Environment files (contain secrets/domain-specific config)
+.env
+.env.local
+.env.production
+# Keep .env.example files tracked (they have no secrets)
+!.env.example
+
+# Python virtual environment
+venv/

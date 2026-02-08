@@ -1,0 +1,40 @@
+version: "3.8"
+
+# Local Development Docker Compose
+# Usage: docker compose -f docker-compose.local.yml up --build
+
+services:
+  backend:
+    build: ./backend
+    container_name: imagepro-backend-dev
+    env_file: ./backend/.env.local
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - upload_data:/tmp/imagepro_uploads
+      - processed_data:/tmp/imagepro_processed
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_URL: /api
+    container_name: imagepro-frontend-dev
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  upload_data:
+  processed_data:

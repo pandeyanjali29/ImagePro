@@ -1,0 +1,49 @@
+version: "3.8"
+
+# Production Docker Compose
+# Usage: docker compose up --build -d
+
+services:
+  backend:
+    build: ./backend
+    container_name: imagepro-backend
+    env_file: ./backend/.env.production
+    ports:
+      - "8000:8000"
+    volumes:
+      - upload_data:/tmp/imagepro_uploads
+      - processed_data:/tmp/imagepro_processed
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "2.0"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_URL: /api
+    container_name: imagepro-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+volumes:
+  upload_data:
+  processed_data:
